@@ -25,7 +25,7 @@ const TipTapEditor = forwardRef<TipTapEditorRef, TipTapEditorProps>(
                     },
                     bulletList: {
                         HTMLAttributes: {
-                            class: 'list-disc pl-6 my-2 space-y-1 text-neutral-300',
+                            class: 'focus: outline - none min- h - [420px] text- neutral - 200 font- mono text - sm leading - relaxed max - w - none prose prose - invert prose - p: my - 1.5 prose - headings: text - neutral - 100 prose - strong: font - black prose - strong: text - white',
                         },
                     },
                     orderedList: {

@@ -988,8 +988,69 @@ function NoteApp() {
                 </div>
               )}
 
-              {/* 🚀 單一整合工具列：H1~H3、粗體、斜體、清單、代碼區塊、Icon、Tag、AI 開關 */}
+              {/* 🚀 調整順序後的工具列：B、I、高亮、清單在前，H1~H3 在後，Icon/Tag/AI 在最右 */}
               <div className="flex items-center gap-1.5 p-1.5 bg-neutral-900/90 border border-neutral-800 rounded-lg text-neutral-300 overflow-x-auto shrink-0 scrollbar-none">
+                {/* 粗體 B */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.getEditor()?.chain().focus().toggleBold().run()
+                  }
+                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
+                  title="粗體 (Ctrl+B)"
+                >
+                  <Bold className="w-3.5 h-3.5" />
+                </button>
+
+                {/* 斜體 I */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.getEditor()?.chain().focus().toggleItalic().run()
+                  }
+                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
+                  title="斜體 (Ctrl+I)"
+                >
+                  <Italic className="w-3.5 h-3.5" />
+                </button>
+
+                {/* 高亮 */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.getEditor()?.chain().focus().toggleHighlight().run()
+                  }
+                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-amber-300 text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
+                  title="文字高亮"
+                >
+                  <Highlighter className="w-3.5 h-3.5" />
+                </button>
+
+                {/* 清單 */}
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.getEditor()?.chain().focus().toggleBulletList().run()
+                  }
+                  className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded text-xs font-medium transition-colors shrink-0"
+                  title="無序清單"
+                >
+                  • 清單
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.getEditor()?.chain().focus().toggleOrderedList().run()
+                  }
+                  className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded text-xs font-mono transition-colors shrink-0"
+                  title="數字清單"
+                >
+                  1. 清單
+                </button>
+
+                <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
+
+                {/* 標題 H1 ~ H3 移至後方 */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1021,66 +1082,6 @@ function NoteApp() {
                   H3
                 </button>
 
-                <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
-
-                {/* 粗體 B */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    editorRef.current?.getEditor()?.chain().focus().toggleBold().run()
-                  }
-                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
-                  title="粗體 (Ctrl+B)"
-                >
-                  <Bold className="w-3.5 h-3.5" />
-                </button>
-
-                {/* 斜體 I */}
-                <button
-                  type="button"
-                  onClick={() =>
-                    editorRef.current?.getEditor()?.chain().focus().toggleItalic().run()
-                  }
-                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
-                  title="斜體 (Ctrl+I)"
-                >
-                  <Italic className="w-3.5 h-3.5" />
-                </button>
-
-                <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    editorRef.current?.getEditor()?.chain().focus().toggleBulletList().run()
-                  }
-                  className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded text-xs font-medium transition-colors shrink-0"
-                  title="無序清單"
-                >
-                  • 清單
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    editorRef.current?.getEditor()?.chain().focus().toggleOrderedList().run()
-                  }
-                  className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded text-xs font-mono transition-colors shrink-0"
-                  title="數字清單"
-                >
-                  1. 清單
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() =>
-                    editorRef.current?.getEditor()?.chain().focus().toggleHighlight().run()
-                  }
-                  className="p-1.5 bg-neutral-800 hover:bg-neutral-700 hover:text-amber-300 text-neutral-300 rounded transition-colors shrink-0 flex items-center justify-center"
-                  title="文字高亮"
-                >
-                  <Highlighter className="w-3.5 h-3.5" />
-                </button>
-                
                 <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
 
                 {/* Icon 面板開關 */}
