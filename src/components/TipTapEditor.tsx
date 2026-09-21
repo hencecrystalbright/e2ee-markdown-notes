@@ -25,18 +25,25 @@ const TipTapEditor = forwardRef<TipTapEditorRef, TipTapEditorProps>(
                     },
                     bulletList: {
                         HTMLAttributes: {
-                            class: 'focus: outline - none min- h - [420px] text- neutral - 200 font- mono text - sm leading - relaxed max - w - none prose prose - invert prose - p: my - 1.5 prose - headings: text - neutral - 100 prose - strong: font - black prose - strong: text - white',
+                            class: 'list-disc pl-6 my-2 space-y-1 text-neutral-200 marker:text-emerald-400',
                         },
                     },
                     orderedList: {
                         HTMLAttributes: {
-                            class: 'list-decimal pl-6 my-2 space-y-1 text-neutral-300',
+                            class: 'list-decimal pl-6 my-2 space-y-1 text-neutral-200 marker:text-emerald-400 font-mono',
+                        },
+                    },
+                    listItem: {
+                        HTMLAttributes: {
+                            class: 'text-neutral-200 leading-relaxed',
                         },
                     },
                 }),
                 Highlight.configure({
+                    multicolor: true,
                     HTMLAttributes: {
-                        class: 'bg-amber-400/30 text-amber-200 px-1 py-0.5 rounded',
+                        // 強制亮黃底色與深底亮字，加上 !text-amber-200 避免被瀏覽器預設 black 覆蓋
+                        class: 'bg-amber-400/25 !text-amber-300 font-medium px-1.5 py-0.5 rounded border border-amber-500/30',
                     },
                 }),
                 Markdown.configure({
@@ -49,7 +56,7 @@ const TipTapEditor = forwardRef<TipTapEditorRef, TipTapEditorProps>(
             editorProps: {
                 attributes: {
                     class:
-                        'focus:outline-none min-h-[420px] text-neutral-200 font-mono text-sm leading-relaxed max-w-none prose prose-invert prose-p:my-1.5 prose-headings:text-neutral-100',
+                        'focus:outline-none min-h-[420px] text-neutral-200 font-mono text-sm leading-relaxed max-w-none prose prose-invert prose-p:my-1.5 prose-headings:text-neutral-100 prose-strong:font-black prose-strong:!text-white prose-ul:text-neutral-200 prose-ol:text-neutral-200 prose-li:text-neutral-200',
                 },
             },
             onUpdate: ({ editor }) => {
