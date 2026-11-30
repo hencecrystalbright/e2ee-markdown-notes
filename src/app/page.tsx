@@ -416,12 +416,29 @@ function NoteApp() {
     setIsFabOpen(false);
   };
 
+  const replaceUploadToken = (tokenText: string, replacement: string) => {
+    const editor = editorRef.current?.getEditor();
+    if (!editor) return;
+    const found = { from: -1, to: -1 };
+    editor.state.doc.descendants((node, pos) => {
+      if (found.from !== -1 || !node.isText || !node.text) return;
+      const idx = node.text.indexOf(tokenText);
+      if (idx !== -1) {
+        found.from = pos + idx;
+        found.to = pos + idx + tokenText.length;
+      }
+    });
+    if (found.from !== -1) {
+      editor.chain().focus().insertContentAt(found, replacement).run();
+    }
+  };
+
   const handleInsertImage = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file || !activeNote) return;
 
-    const loadingPlaceholder = `\n![⏳ 圖片壓縮與上傳中...: ${file.name}]()\n`;
-    insertContentToTipTap(loadingPlaceholder);
+    const token = `IMGUPLOAD_${Date.now()}`;
+    insertContentToTipTap(`\n${token}\n`);
 
     try {
       let uploadBlob: Blob = file;
@@ -491,19 +508,14 @@ function NoteApp() {
       const data = await response.json();
 
       if (data.success && data.data?.url) {
-        const imageUrl = data.data.url;
-        const finalImageTag = `\n![${file.name}](${imageUrl})\n`;
-
-        const { title, body } = getNoteTitleAndBody(activeNote);
-        const newBody = body.includes(loadingPlaceholder.trim())
-          ? body.replace(loadingPlaceholder.trim(), finalImageTag.trim())
-          : `${body}\n${finalImageTag}`;
-
-        handleSaveNoteData(title, newBody);
+        const markdownImage = `![${file.name}](${data.data.url})`;
+        replaceUploadToken(token, markdownImage);
       } else {
+        replaceUploadToken(token, "");
         alert(`圖片上傳失敗 (${response.status}): ${data.error?.message || "請確認網路狀態"}`);
       }
     } catch (error) {
+      replaceUploadToken(token, "");
       console.error("圖片壓縮/上傳失敗:", error);
       alert("圖片處理異常，請檢查網路連線。");
     }
@@ -511,7 +523,7 @@ function NoteApp() {
     e.target.value = "";
     setIsFabOpen(false);
   };
-
+  
   const allTags = Array.from(new Set(notes.flatMap((n) => n.tags || [])));
   const activeNoteData = getNoteTitleAndBody(activeNote);
 
