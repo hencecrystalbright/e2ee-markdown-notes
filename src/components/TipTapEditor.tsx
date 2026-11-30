@@ -4,6 +4,7 @@ import React, { forwardRef, useImperativeHandle } from 'react';
 import { useEditor, EditorContent, Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Highlight from '@tiptap/extension-highlight';
+import Image from '@tiptap/extension-image';
 import { Markdown } from 'tiptap-markdown';
 
 export interface TipTapEditorRef {
@@ -44,6 +45,13 @@ const TipTapEditor = forwardRef<TipTapEditorRef, TipTapEditorProps>(
                     HTMLAttributes: {
                         // 強制亮黃底色與深底亮字，加上 !text-amber-200 避免被瀏覽器預設 black 覆蓋
                         class: 'bg-amber-400/25 !text-amber-300 font-medium px-1.5 py-0.5 rounded border border-amber-500/30',
+                    },
+                }),
+                Image.configure({
+                    inline: true,
+                    allowBase64: true,
+                    HTMLAttributes: {
+                        class: 'max-w-full h-auto rounded-lg my-2 border border-neutral-800',
                     },
                 }),
                 Markdown.configure({

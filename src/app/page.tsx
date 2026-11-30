@@ -613,8 +613,8 @@ function NoteApp() {
               <button
                 onClick={() => setSelectedTagFilter(null)}
                 className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors shrink-0 ${selectedTagFilter === null
-                    ? "bg-emerald-600 text-white"
-                    : "bg-neutral-950 text-neutral-400 hover:text-neutral-200"
+                  ? "bg-emerald-600 text-white"
+                  : "bg-neutral-950 text-neutral-400 hover:text-neutral-200"
                   }`}
               >
                 {language === "zh" ? "全部" : "All"}
@@ -624,8 +624,8 @@ function NoteApp() {
                   key={tag}
                   onClick={() => setSelectedTagFilter(selectedTagFilter === tag ? null : tag)}
                   className={`px-2 py-0.5 rounded-full text-[10px] font-medium transition-colors shrink-0 ${selectedTagFilter === tag
-                      ? "bg-emerald-600 text-white"
-                      : "bg-neutral-950 text-neutral-400 hover:text-neutral-200 border border-neutral-800"
+                    ? "bg-emerald-600 text-white"
+                    : "bg-neutral-950 text-neutral-400 hover:text-neutral-200 border border-neutral-800"
                     }`}
                 >
                   #{tag}
@@ -662,8 +662,8 @@ function NoteApp() {
                   setIsSidebarOpen(false);
                 }}
                 className={`p-3.5 cursor-pointer transition-colors ${activeNoteId === note.id
-                    ? "bg-neutral-800/80 text-white"
-                    : "hover:bg-neutral-800/40 text-neutral-400"
+                  ? "bg-neutral-800/80 text-white"
+                  : "hover:bg-neutral-800/40 text-neutral-400"
                   }`}
               >
                 <div className="flex items-center justify-between mb-1">
@@ -865,8 +865,8 @@ function NoteApp() {
                 <button
                   onClick={toggleEncryption}
                   className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs transition-colors shrink-0 ${activeNote.isEncrypted
-                      ? "bg-emerald-950/80 border border-emerald-600 text-emerald-400 hover:bg-emerald-900/50"
-                      : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
+                    ? "bg-emerald-950/80 border border-emerald-600 text-emerald-400 hover:bg-emerald-900/50"
+                    : "bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
                     }`}
                 >
                   {activeNote.isEncrypted ? (
@@ -1101,8 +1101,8 @@ function NoteApp() {
                   type="button"
                   onClick={() => setIsEmojiSectionOpen(!isEmojiSectionOpen)}
                   className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 text-xs shrink-0 font-medium ${isEmojiSectionOpen
-                      ? "bg-indigo-950 border border-indigo-600 text-indigo-300"
-                      : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700 hover:text-white"
+                    ? "bg-indigo-950 border border-indigo-600 text-indigo-300"
+                    : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700 hover:text-white"
                     }`}
                   title="展開 Icon 快速選擇"
                 >
@@ -1115,10 +1115,10 @@ function NoteApp() {
                   type="button"
                   onClick={() => setIsTagSectionOpen(!isTagSectionOpen)}
                   className={`px-2 py-1 rounded-md transition-all flex items-center gap-1 text-xs shrink-0 font-medium ${isTagSectionOpen
-                      ? "bg-emerald-950 border border-emerald-600 text-emerald-300"
-                      : activeNote.tags && activeNote.tags.length > 0
-                        ? "bg-neutral-800 text-emerald-400 border border-emerald-500/40"
-                        : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700 hover:text-white"
+                    ? "bg-emerald-950 border border-emerald-600 text-emerald-300"
+                    : activeNote.tags && activeNote.tags.length > 0
+                      ? "bg-neutral-800 text-emerald-400 border border-emerald-500/40"
+                      : "bg-neutral-800 text-neutral-300 hover:bg-neutral-700 hover:text-white"
                     }`}
                   title="展開 Tag 面板"
                 >
@@ -1135,8 +1135,8 @@ function NoteApp() {
                   type="button"
                   onClick={() => setIsAiEnabled(!isAiEnabled)}
                   className={`px-2.5 py-1 rounded-md transition-all flex items-center gap-1.5 text-xs font-semibold shrink-0 shadow-sm ${isAiEnabled
-                      ? "bg-emerald-600 text-white shadow-emerald-950/50"
-                      : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
+                    ? "bg-emerald-600 text-white shadow-emerald-950/50"
+                    : "bg-neutral-800 text-neutral-400 hover:bg-neutral-700"
                     }`}
                   title={isAiEnabled ? "AI 功能【已啟用】" : "AI 功能【已關閉保密】"}
                 >
@@ -1319,8 +1319,8 @@ function NoteApp() {
                         >
                           <div
                             className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${msg.role === "user"
-                                ? "bg-indigo-600 text-white rounded-br-none shadow-md"
-                                : "bg-neutral-800/90 text-neutral-200 rounded-bl-none border border-neutral-700/60"
+                              ? "bg-indigo-600 text-white rounded-br-none shadow-md"
+                              : "bg-neutral-800/90 text-neutral-200 rounded-bl-none border border-neutral-700/60"
                               }`}
                           >
                             <div className="prose prose-invert max-w-none text-xs">
@@ -1383,8 +1383,8 @@ function NoteApp() {
                   type="button"
                   onClick={() => setIsChatOpen(!isChatOpen)}
                   className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl ${isChatOpen
-                      ? "bg-indigo-600 text-white scale-105"
-                      : "bg-indigo-950/90 border border-indigo-500/50 text-indigo-400 hover:scale-110 active:scale-95"
+                    ? "bg-indigo-600 text-white scale-105"
+                    : "bg-indigo-950/90 border border-indigo-500/50 text-indigo-400 hover:scale-110 active:scale-95"
                     }`}
                   title="Turtle AI"
                 >
