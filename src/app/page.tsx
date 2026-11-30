@@ -496,16 +496,16 @@ function NoteApp() {
         uploadBlob = file;
       }
 
-      const IMGBB_API_KEY = "16ea7f74ac471604d9c319efef2cda0e";
       const formData = new FormData();
       formData.append("image", uploadBlob);
 
-      const response = await fetch(`https://api.imgbb.com/1/upload?key=${IMGBB_API_KEY}`, {
+      const response = await fetch("/api/upload-image", {
         method: "POST",
         body: formData,
       });
 
       const data = await response.json();
+      
 
       if (data.success && data.data?.url) {
         const markdownImage = `![${file.name}](${data.data.url})`;
@@ -523,7 +523,7 @@ function NoteApp() {
     e.target.value = "";
     setIsFabOpen(false);
   };
-  
+
   const allTags = Array.from(new Set(notes.flatMap((n) => n.tags || [])));
   const activeNoteData = getNoteTitleAndBody(activeNote);
 
