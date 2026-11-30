@@ -64,53 +64,6 @@ interface ChatMessage {
   content: string;
 }
 
-const escapeRegExp = (str: string) => str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-
-const replaceImagePlaceholderInText = (
-  sourceText: string,
-  fileName: string,
-  loadingPlaceholder: string,
-  finalImageTag: string
-): { updatedText: string; replaced: boolean } => {
-  const cleanPlaceholder = loadingPlaceholder.trim();
-  const cleanFinalTag = finalImageTag.trim();
-  const loadingLabel = `⏳ 圖片壓縮與上傳中...: ${fileName}`;
-
-  if (cleanPlaceholder && sourceText.includes(cleanPlaceholder)) {
-    return {
-      updatedText: sourceText.replace(cleanPlaceholder, cleanFinalTag),
-      replaced: true,
-    };
-  }
-
-  const mdRegex = new RegExp(
-    `!\\[${escapeRegExp(loadingLabel)}\\]\\([^)]*\\)`,
-    "g"
-  );
-  if (mdRegex.test(sourceText)) {
-    return {
-      updatedText: sourceText.replace(mdRegex, cleanFinalTag),
-      replaced: true,
-    };
-  }
-
-  const htmlImgRegex = new RegExp(
-    `<img[^>]*alt=["']${escapeRegExp(loadingLabel)}["'][^>]*/?>`,
-    "gi"
-  );
-  if (htmlImgRegex.test(sourceText)) {
-    return {
-      updatedText: sourceText.replace(htmlImgRegex, cleanFinalTag),
-      replaced: true,
-    };
-  }
-
-  return {
-    updatedText: sourceText,
-    replaced: false,
-  };
-};
-
 function NoteApp() {
   const { data: session, status } = useSession();
   const [notes, setNotes] = useState<Note[]>([]);
@@ -540,36 +493,13 @@ function NoteApp() {
       if (data.success && data.data?.url) {
         const imageUrl = data.data.url;
         const finalImageTag = `\n![${file.name}](${imageUrl})\n`;
-        const cleanFinalTag = finalImageTag.trim();
 
         const { title, body } = getNoteTitleAndBody(activeNote);
-        const { updatedText: bodyAfterReplace, replaced } = replaceImagePlaceholderInText(
-          body,
-          file.name,
-          loadingPlaceholder,
-          finalImageTag
-        );
-        const newBody = replaced ? bodyAfterReplace : `${body}\n${cleanFinalTag}`;
+        const newBody = body.includes(loadingPlaceholder.trim())
+          ? body.replace(loadingPlaceholder.trim(), finalImageTag.trim())
+          : `${body}\n${finalImageTag}`;
 
-        const editor = editorRef.current?.getEditor();
-        if (editor) {
-          const currentHtml = editor.getHTML();
-          const { updatedText: htmlAfterReplace, replaced: htmlReplaced } =
-            replaceImagePlaceholderInText(
-              currentHtml,
-              file.name,
-              loadingPlaceholder,
-              `<img src="${imageUrl}" alt="${file.name}" />`
-            );
-
-          if (htmlReplaced) {
-            editor.commands.setContent(htmlAfterReplace);
-          } else {
-            editor.chain().focus().insertContent(`\n${cleanFinalTag}\n`).run();
-          }
-        }
-
-        await handleSaveNoteData(title, newBody);
+        handleSaveNoteData(title, newBody);
       } else {
         alert(`圖片上傳失敗 (${response.status}): ${data.error?.message || "請確認網路狀態"}`);
       }
@@ -1058,8 +988,9 @@ function NoteApp() {
                 </div>
               )}
 
-              {/* 🚀 工具列 */}
+              {/* 🚀 調整順序後的工具列：B、I、高亮、清單在前，H1~H3 在後，Icon/Tag/AI 在最右 */}
               <div className="flex items-center gap-1.5 p-1.5 bg-neutral-900/90 border border-neutral-800 rounded-lg text-neutral-300 overflow-x-auto shrink-0 scrollbar-none">
+                {/* 粗體 B */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1071,6 +1002,7 @@ function NoteApp() {
                   <Bold className="w-3.5 h-3.5" />
                 </button>
 
+                {/* 斜體 I */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1082,6 +1014,7 @@ function NoteApp() {
                   <Italic className="w-3.5 h-3.5" />
                 </button>
 
+                {/* 高亮 */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1093,6 +1026,7 @@ function NoteApp() {
                   <Highlighter className="w-3.5 h-3.5" />
                 </button>
 
+                {/* 清單 */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1101,7 +1035,7 @@ function NoteApp() {
                   className="px-2 py-1 bg-neutral-800 hover:bg-neutral-700 hover:text-white text-neutral-300 rounded text-xs font-medium transition-colors shrink-0"
                   title="無序清單"
                 >
-                  - 清單
+                  • 清單
                 </button>
                 <button
                   type="button"
@@ -1116,6 +1050,7 @@ function NoteApp() {
 
                 <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
 
+                {/* 標題 H1 ~ H3 移至後方 */}
                 <button
                   type="button"
                   onClick={() =>
@@ -1149,6 +1084,7 @@ function NoteApp() {
 
                 <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
 
+                {/* Icon 面板開關 */}
                 <button
                   type="button"
                   onClick={() => setIsEmojiSectionOpen(!isEmojiSectionOpen)}
@@ -1162,6 +1098,7 @@ function NoteApp() {
                   <span>Icon</span>
                 </button>
 
+                {/* Tag 面板開關 */}
                 <button
                   type="button"
                   onClick={() => setIsTagSectionOpen(!isTagSectionOpen)}
@@ -1181,6 +1118,7 @@ function NoteApp() {
 
                 <div className="w-[1px] h-3.5 bg-neutral-800 mx-0.5 shrink-0" />
 
+                {/* AI 保密開關 */}
                 <button
                   type="button"
                   onClick={() => setIsAiEnabled(!isAiEnabled)}
@@ -1198,6 +1136,7 @@ function NoteApp() {
               {/* 編輯器主要視圖 */}
               <div className="flex-1 overflow-y-auto space-y-3 pr-1">
                 <div className="flex flex-col gap-3 min-h-full pb-30">
+                  {/* 🟠 1. 獨立橘框標題列 */}
                   <div className="relative shrink-0">
                     <input
                       ref={titleInputRef}
@@ -1214,6 +1153,7 @@ function NoteApp() {
                     />
                   </div>
 
+                  {/* 📝 2. 下方機密內文框 */}
                   {activeNote.isEncrypted && !passphrase ? (
                     <div className="flex-1 flex items-center justify-center border border-dashed border-neutral-800 rounded-lg p-8 text-sm text-neutral-500 font-mono">
                       🔒 內容已加密，請在左側輸入主金鑰以解密編輯。
@@ -1239,7 +1179,7 @@ function NoteApp() {
               <input type="file" ref={imageInputRef} onChange={handleInsertImage} accept="image/*" className="hidden" />
               <input type="file" ref={cameraInputRef} onChange={handleInsertImage} accept="image/*" capture="environment" className="hidden" />
 
-              {/* 左下角：烏龜2號 */}
+              {/* 左下角：烏龜2號（保留視覺元件，點擊無動作） */}
               <div className="fixed bottom-6 left-6 z-20 md:left-80 flex items-center gap-2 group">
                 <div
                   className="w-14 h-14 rounded-full flex items-center justify-center relative cursor-default select-none"
@@ -1302,95 +1242,179 @@ function NoteApp() {
                 <button
                   type="button"
                   onClick={() => setIsFabOpen(!isFabOpen)}
-                  className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 ${isFabOpen
-                      ? "bg-neutral-800 text-neutral-200 rotate-45 shadow-lg"
-                      : "bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl"
+                  className={`w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 active:scale-90 ${isFabOpen ? "scale-110 rotate-12" : "hover:scale-105"
                     }`}
-                  title={language === "zh" ? "匯入與上傳" : "Import & Upload"}
+                  title={language === "zh" ? "工具箱" : "Tools"}
                 >
-                  <Plus className="w-6 h-6" />
+                  {isFabOpen ? (
+                    <div className="w-12 h-12 rounded-full bg-neutral-800/90 border border-neutral-700 flex items-center justify-center text-neutral-200 shadow-xl backdrop-blur-sm">
+                      <X className="w-6 h-6" />
+                    </div>
+                  ) : (
+                    <img
+                      src="/turtle1.svg"
+                      alt="Turtle Toolbox"
+                      className="w-full h-full object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
+                    />
+                  )}
                 </button>
               </div>
 
-              {/* AI 聊天視窗 */}
-              {isChatOpen && (
-                <div className="fixed bottom-24 right-24 z-30 w-80 sm:w-96 max-h-[70vh] bg-neutral-900 border border-neutral-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
-                  <div className="px-4 py-3 bg-neutral-950 border-b border-neutral-800 flex items-center justify-between">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-neutral-200">
-                      <Bot className="w-4 h-4 text-emerald-400" />
-                      <span>TurtleAI</span>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setIsChatOpen(false)}
-                      className="p-1 rounded-lg hover:bg-neutral-800 text-neutral-400 hover:text-neutral-200"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
+              {/* 🤖 右側懸浮 AI Chatbox */}
+              <div className="fixed bottom-6 right-6 z-30 flex flex-col items-end">
+                {isChatOpen && (
+                  <div className="fixed inset-0 sm:inset-auto sm:bottom-0 sm:right-0 sm:mb-3 w-full sm:w-96 h-full sm:h-[500px] bg-neutral-950/95 sm:bg-neutral-900/95 border-0 sm:border border-indigo-500/30 rounded-none sm:rounded-2xl shadow-2xl backdrop-blur-xl flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+                    <div className="p-3.5 bg-neutral-950/90 border-b border-neutral-800 flex items-center justify-between shrink-0">
+                      <div className="flex items-center gap-2">
+                        <div className="w-7 h-7 rounded-lg bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-indigo-400">
+                          <Bot className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <h3 className="text-xs font-bold text-neutral-100 flex items-center gap-1.5">
+                            TurtleAI {language === "zh" ? "助手" : "Assistant"}
+                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-indigo-950 text-indigo-300 border border-indigo-800/50">
+                              DeepSeek
+                            </span>
+                          </h3>
+                          <p className="text-[10px] text-neutral-400">
+                            {isAiEnabled
+                              ? language === "zh"
+                                ? "🟢 AI ON · 已開啟當前筆記感知"
+                                : "🟢 AI ON · Note context aware"
+                              : language === "zh"
+                                ? "🔴 AI OFF · 狀態保護中 (禁止傳送內容)"
+                                : "🔴 AI OFF · Privacy protected (No content sent)"}
+                          </p>
+                        </div>
+                      </div>
 
-                  <div ref={chatScrollRef} className="flex-1 overflow-y-auto p-3 space-y-3 text-xs">
-                    {chatMessages.map((msg, idx) => (
-                      <div
-                        key={idx}
-                        className={`p-2.5 rounded-xl leading-relaxed ${msg.role === "user"
-                            ? "bg-emerald-600/20 border border-emerald-500/40 text-emerald-100 ml-6"
-                            : "bg-neutral-800/80 border border-neutral-700/60 text-neutral-200 mr-6"
-                          }`}
+                      <button
+                        onClick={() => setIsChatOpen(false)}
+                        className="p-1.5 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-neutral-300"
                       >
-                        <ReactMarkdown
-                          remarkPlugins={[remarkGfm, remarkBreaks]}
-                          rehypePlugins={[rehypeRaw]}
-                        >
-                          {msg.content}
-                        </ReactMarkdown>
-                      </div>
-                    ))}
-                    {isAiThinking && (
-                      <div className="flex items-center gap-2 text-neutral-400 text-xs px-2">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>思考中...</span>
-                      </div>
-                    )}
-                  </div>
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
 
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      handleSendAiMessage();
-                    }}
-                    className="p-2.5 bg-neutral-950 border-t border-neutral-800 flex items-center gap-2"
-                  >
-                    <input
-                      type="text"
-                      value={inputMessage}
-                      onChange={(e) => setInputMessage(e.target.value)}
-                      placeholder={language === "zh" ? "輸入問題..." : "Ask TurtleAI..."}
-                      className="flex-1 px-3 py-1.5 text-xs bg-neutral-900 border border-neutral-800 rounded-lg text-neutral-200 focus:outline-none focus:border-emerald-500"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isAiThinking || !inputMessage.trim()}
-                      className="p-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white disabled:opacity-40"
+                    <div
+                      ref={chatScrollRef}
+                      className="flex-1 p-3.5 overflow-y-auto space-y-3 text-xs leading-relaxed"
                     >
-                      <Send className="w-3.5 h-3.5" />
-                    </button>
-                  </form>
-                </div>
-              )}
+                      {chatMessages.map((msg, idx) => (
+                        <div
+                          key={idx}
+                          className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                        >
+                          <div
+                            className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 ${msg.role === "user"
+                                ? "bg-indigo-600 text-white rounded-br-none shadow-md"
+                                : "bg-neutral-800/90 text-neutral-200 rounded-bl-none border border-neutral-700/60"
+                              }`}
+                          >
+                            <div className="prose prose-invert max-w-none text-xs">
+                              <ReactMarkdown
+                                remarkPlugins={[[remarkGfm, { singleTilde: false }], remarkBreaks]}
+                                rehypePlugins={[rehypeRaw]}
+                              >
+                                {msg.content}
+                              </ReactMarkdown>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                      {isAiThinking && (
+                        <div className="flex justify-start">
+                          <div className="bg-neutral-800/90 text-neutral-400 rounded-2xl rounded-bl-none px-3.5 py-2.5 border border-neutral-700/60 flex items-center gap-2">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-indigo-400" />
+                            <span>TurtleAI {language === "zh" ? "思考中..." : "is thinking..."}</span>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        handleSendAiMessage();
+                      }}
+                      className="p-3 bg-neutral-950/90 border-t border-neutral-800 flex items-center gap-2 shrink-0"
+                    >
+                      <input
+                        type="text"
+                        placeholder={
+                          isAiEnabled
+                            ? language === "zh"
+                              ? "詢問 AI 或輸入指令..."
+                              : "Ask AI or enter command..."
+                            : language === "zh"
+                              ? "🔒 AI 功能目前關閉中..."
+                              : "🔒 AI is currently disabled..."
+                        }
+                        value={inputMessage}
+                        onChange={(e) => setInputMessage(e.target.value)}
+                        disabled={isAiThinking || !isAiEnabled}
+                        className="flex-1 bg-neutral-900 border border-neutral-800 rounded-xl px-3.5 py-2 text-xs text-neutral-200 focus:outline-none focus:border-indigo-500 placeholder-neutral-500 disabled:opacity-50"
+                      />
+                      <button
+                        type="submit"
+                        disabled={!inputMessage.trim() || isAiThinking || !isAiEnabled}
+                        className="p-2.5 bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white rounded-xl transition-all disabled:opacity-40"
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                      </button>
+                    </form>
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setIsChatOpen(!isChatOpen)}
+                  className={`w-12 h-12 rounded-full flex items-center justify-center transition-all duration-300 shadow-xl ${isChatOpen
+                      ? "bg-indigo-600 text-white scale-105"
+                      : "bg-indigo-950/90 border border-indigo-500/50 text-indigo-400 hover:scale-110 active:scale-95"
+                    }`}
+                  title="Turtle AI"
+                >
+                  <Bot className="w-6 h-6" />
+                </button>
+              </div>
             </div>
           </>
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center text-neutral-500 gap-3 p-6">
-            <FileText className="w-10 h-10 opacity-40" />
-            <p className="text-sm">尚未選擇或建立任何筆記</p>
-            <button
-              type="button"
-              onClick={handleCreateNote}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium"
-            >
-              建立第一份筆記
-            </button>
+          <div className="flex-1 flex flex-col items-center justify-center p-6 text-center text-neutral-500 gap-4">
+            <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center mb-1">
+              <img src="/turtle.svg" alt="Turtle" className="w-8 h-8 opacity-60" />
+            </div>
+
+            <div className="space-y-1">
+              <p className="text-sm font-medium text-neutral-300">
+                {language === "zh" ? "目前沒有筆記" : "No notes yet"}
+              </p>
+              <p className="text-xs text-neutral-500">
+                {language === "zh" ? "立即建立你的第一篇加密筆記吧！" : "Create your first encrypted note!"}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-3 mt-2">
+              <button
+                type="button"
+                onClick={() => setIsSidebarOpen(true)}
+                className="px-4 py-2 rounded-xl bg-neutral-900 border border-neutral-700 text-neutral-300 text-xs font-medium hover:bg-neutral-800 transition-all flex items-center gap-1.5"
+              >
+                <Menu className="w-4 h-4" />
+                <span>{language === "zh" ? "筆記選單" : "Menu"}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleCreateNote}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition-all shadow-lg shadow-emerald-950/40 flex items-center gap-1.5 active:scale-95"
+              >
+                <Plus className="w-4 h-4" />
+                <span>{language === "zh" ? "建立筆記" : "New Note"}</span>
+              </button>
+            </div>
           </div>
         )}
       </main>
@@ -1398,7 +1422,7 @@ function NoteApp() {
   );
 }
 
-export default function HomePage() {
+export default function Home() {
   return (
     <SessionProvider>
       <NoteApp />
